@@ -1,3 +1,21 @@
+# 🛒 Checkout Service
+
+Serviço de checkout do marketplace, feito com NestJS (porta padrão `3002`): carrinho, pedidos e envio de eventos de pagamento via RabbitMQ.
+
+> 🧩 **Parte do projeto Marketplace (microsserviços)**
+>
+> Este repositório trabalha junto com **[ms-api-gateway](https://github.com/kauan2812/ms-api-gateway)** e **[ms-messaging-service](https://github.com/kauan2812/ms-messaging-service)**:
+>
+> | Repositório | Papel |
+> | --- | --- |
+> | [ms-api-gateway](https://github.com/kauan2812/ms-api-gateway) | Porta de entrada HTTP (NestJS): autenticação, proxy, health check, timeout e retry |
+> | [ms-checkout-service](https://github.com/kauan2812/ms-checkout-service) | Carrinho e pedidos (NestJS + PostgreSQL), publica eventos de pagamento no RabbitMQ |
+> | [ms-messaging-service](https://github.com/kauan2812/ms-messaging-service) | Broker de mensagens (RabbitMQ) para comunicação assíncrona entre os serviços |
+
+> Para rodar localmente, suba o RabbitMQ do `ms-messaging-service` e copie `.env.example` para `.env`.
+
+---
+
 <p align="center">
   <a href="http://nestjs.com/" target="blank"><img src="https://nestjs.com/img/logo-small.svg" width="120" alt="Nest Logo" /></a>
 </p>
