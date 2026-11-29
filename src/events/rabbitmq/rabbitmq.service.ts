@@ -119,4 +119,53 @@ export class RabbitMQService implements OnModuleInit, OnModuleDestroy {
       this.logger.error("Error publishing message to RabbitMQ:", err);
     }
   }
+
+  async subscribeToQueue(
+    queueName: string,
+    exchange: string,
+    routingKey: string,
+    callback: (message: unknown) => Promise<void>,
+  ): Promise<void> {
+    try {
+      if (!this.channel) {
+        this.logger.warn("RabbitMQ channel not available");
+        return;
+      }
+
+      await this.channel.assertExchange(exchange, "topic", { durable: true });
+
+      const queue = await this.channel.assertQueue(queueName, {
+        durable: true,
+        arguments: {
+          "x-message-ttl": 86400000,
+          "x-max-length": 10000,
+        },
+      });
+
+      await this.channel.bindQueue(queue.queue, exchange, routingKey);
+      await this.channel.prefetch(1);
+      await this.channel.consume(queue.queue, async (msg) => {
+        if (msg) {
+          try {
+            const message = JSON.parse(msg.content.toString());
+            this.logger.log("Message received from queue:", queueName);
+            this.logger.log("Message content:", JSON.stringify(message));
+            await callback(message);
+
+            this.channel.ack(msg);
+
+            this.logger.log(
+              "Message processed successfully from queue:",
+              queueName,
+            );
+          } catch (err) {
+            this.logger.error("Error processing message", err);
+            this.channel.nack(msg, false, false); // TODO: DLQ
+          }
+        }
+      });
+    } catch (err) {
+      this.logger.error(`Error subscribing to queue ${queueName}:`, err);
+    }
+  }
 }
